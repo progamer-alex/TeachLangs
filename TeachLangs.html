@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>TeachLangs</title>
+  <style>
+    :root {
+      --bg-color: #71a8ff;
+      --card-bg: #287aff;
+      --primary: #4a6cf7;
+      --danger: #ef4444;
+      --text-main: #D9E8FF;
+      --text-sub: #D9E8FF;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* Логика экранов: все скрыты, кроме .active */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Круглая кнопка "Назад" (<) в левом верхнем углу */
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 1.3rem;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .back-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Стили главного меню */
+    .menu-title {
+      font-size: 2rem;
+      margin-bottom: 30px;
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .menu-btn {
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(74, 108, 247, 0.25);
+    }
+
+    .menu-btn.exit {
+      background: #e2e8f0;
+      color: var(--danger);
+      box-shadow: none;
+      margin-top: 10px;
+    }
+
+    /* Стили карточек (из прошлого шага) */
+    .lang-switch {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .lang-btn {
+      padding: 8px 18px;
+      border: 2px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      height: 190px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .word {
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      margin-top: auto;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    button.action {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+    }
+
+    button.speak {
+      background: #287aff;
+      color: var(--text-main);
+      flex: 0.4;
+    }
+  </style>
+    <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#71a8ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js");
+  }
+</script>
+</head>
+<body>
+
+  <!-- ЭКРАН 1: ГЛАВНОЕ МЕНЮ -->
+  <div id="screen-menu" class="screen active">
+    <h1 class="menu-title">TeachLangs</h1>
+    <div class="menu-buttons">
+      <button class="menu-btn" onclick="openScreen('screen-cards')">Карточки</button>
+      <button class="menu-btn" onclick="openScreen('screen-sentences')">Предложения</button>
+      <button class="menu-btn exit" onclick="exitApp()">Выход</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: КАРТОЧКИ -->
+  <div id="screen-cards" class="screen">
+    <button class="back-btn" onclick="openScreen('screen-menu')">&lt;</button>
+
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('en', this)">English</button>
+      <button class="lang-btn" onclick="setLang('fr', this)">Français</button>
+    </div>
+
+    <div class="card" onclick="flipCard()">
+      <div class="word" id="card-text">Apple</div>
+      <div class="trsk" id="card-trsk">[]</div>      
+      <div class="hint" id="card-hint">Нажмите, чтобы перевернуть</div>
+      </div>
+
+    <div class="controls">
+      <button class="action speak" onclick="speakWord()">🔊</button>
+      <button class="action" onclick="nextCard()">Дальше →</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: ПРЕДЛОЖЕНИЯ (ваша песочница) -->
+  <div id="screen-sentences" class="screen">
+    <button class="back-btn" onclick="openScreen('screen-menu')">&lt;</button>
+    <h2></h2>
+    <p></p>
+  </div>
+
+  <script>
+    // --- НАВИГАЦИЯ ---
+    function openScreen(screenId) {
+      // Скрываем все экраны
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      // Показываем нужный
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function exitApp() {
+      // В PWA/браузере window.close() срабатывает только если вкладка открыта скриптом,
+      // поэтому добавляем запасной экран-заглушку на случай запрета браузера
+      window.close();
+      document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;color:#64748b;">Можно закрыть вкладку 👋</div>';
+    }
+
+    // --- ЛОГИКА КАРТОЧЕК ---
+const dictionary = {
+  en: [
+    { word: "Apple", transcript: "[ ˈæp.əl ]", transcriptRu: "[ э п л ]", translation: "Яблоко" },
+    { word: "To improve", transcript: "[ tu ɪmˈpruːv ]", transcriptRu: "[ ту импрув ]", translation: "Улучшать" },
+    { word: "Schedule", transcript: "[ ˈʃed.juːl ]", transcriptRu: "[ ш э д ь ю л ]", translation: "Расписание" }
+  ],
+  fr: [
+    { word: "Pomme", transcript: "[ pɔm ]", transcriptRu: "[ п о м ]", translation: "Яблоко" },
+    { word: "Améliorer", transcript: "[ a.me.ljɔ.ʁe ]", transcriptRu: "[ а м е л ь о р е ]", translation: "Улучшать" },
+    { word: "Bonjour", transcript: "[ bɔ̃.ʒuʁ ]", transcriptRu: "[ б о н ж у р ]", translation: "Привет / Добрый день" }
+  ]
+};
+
+
+    let currentLang = 'en';
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    const cardText = document.getElementById('card-text');
+    const cardHint = document.getElementById('card-hint');
+    const cardTrsk = document.getElementById('card-trsk');
+  
+    function renderCard() {
+      const item = dictionary[currentLang][currentIndex];
+      cardText.textContent = isFlipped ? item.translation : item.word;
+      cardTrsk.textContent = isFlipped ? item.transcriptRu : item.transcript;
+      cardHint.textContent = isFlipped ? "Перевод" : "Нажмите, чтобы перевернуть";
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      renderCard();
+    }
+
+    function nextCard() {
+      isFlipped = false;
+      currentIndex = (currentIndex + 1) % dictionary[currentLang].length;
+      renderCard();
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      currentIndex = 0;
+      isFlipped = false;
+
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCard();
+    }
+
+    function speakWord() {
+      const item = dictionary[currentLang][currentIndex];
+      const utterance = new SpeechSynthesisUtterance(item.word);
+      utterance.lang = currentLang === 'en' ? 'en-US' : 'fr-FR';
+      speechSynthesis.speak(utterance);
+    }
+
+    renderCard();
+  </script>
+</body>
+</html>
