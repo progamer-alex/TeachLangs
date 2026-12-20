@@ -1,8 +1,8 @@
 
-const CACHE_NAME = 'teach-langs-v1';
+const CACHE_NAME = 'teach-langs-v2';
 const ASSETS = [
   './',
-  './TeachLangs.html',
+  './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
