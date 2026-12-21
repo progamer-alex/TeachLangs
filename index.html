@@ -11,8 +11,8 @@
       --card-bg: #287aff;
       --primary: #4a6cf7;
       --danger: #ef4444;
-      --text-main: #D9E8FF;
-      --text-sub: #D9E8FF;
+      --text-main: #d9e8ff;
+      --text-sub: #d9e8ff;
     }
 
     body {
@@ -180,10 +180,19 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="./icon-192.png">
 <script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js");
+  const isLocalhost = Boolean(
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+  );
+
+  if ("serviceWorker" in navigator && (window.location.protocol === "https:" || isLocalhost)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(err => console.error("Ошибка Service Worker:", err));
+    });
   }
 </script>
+
 </head>
 <body>
 

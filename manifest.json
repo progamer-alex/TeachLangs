@@ -1,7 +1,7 @@
 {
   "name": "Teach Langs",
   "short_name": "TL",
-  "start_url": "./",
+  "start_url": "./TeachLangs.html",
   "display": "standalone",
   "background_color": "#71a8ff",
   "theme_color": "#71a8ff",
@@ -9,12 +9,14 @@
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
